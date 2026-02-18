@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Will You Be My Valentine? 💖</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    height:100vh;
+    overflow:hidden;
+    background: radial-gradient(circle at top, #0b1d3a, #000814);
+    font-family:Arial, sans-serif;
+    text-align:center;
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+}
+
+/* 🌙 Moon */
+.moon{
+    position:absolute;
+    top:60px;
+    right:80px;
+    width:120px;
+    height:120px;
+    background:#fdf6c9;
+    border-radius:50%;
+    box-shadow:0 0 40px #fff;
+}
+
+/* ✨ Stars */
+.star{
+    position:absolute;
+    width:3px;
+    height:3px;
+    background:white;
+    border-radius:50%;
+    animation:twinkle 2s infinite alternate;
+}
+
+@keyframes twinkle{
+    from{opacity:0.3;}
+    to{opacity:1;}
+}
+
+h1{
+    font-size:38px;
+    margin-bottom:40px;
+    z-index:2;
+}
+
+.button-container{
+    display:flex;
+    gap:30px;
+    position:relative;
+    z-index:2;
+}
+
+button{
+    padding:15px 30px;
+    font-size:20px;
+    border:none;
+    border-radius:30px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+#yesBtn{
+    background:#ff2e63;
+    color:white;
+}
+
+#noBtn{
+    background:white;
+    color:black;
+}
+
+/* 🎆 Canvas */
+canvas{
+    position:fixed;
+    top:0;
+    left:0;
+    z-index:-1;
+}
+</style>
+</head>
+<body>
+
+<div class="moon"></div>
+
+<h1 id="question">Will You Be My Valentine?,Unnati ❤️</h1>
+
+<div class="button-container">
+    <button id="yesBtn">Yes 💖</button>
+    <button id="noBtn">No 😢</button>
+</div>
+
+<canvas id="canvas"></canvas>
+
+<audio id="boom" src="https://assets.mixkit.co/sfx/preview/mixkit-firework-explosion-1684.mp3"></audio>
+
+<script>
+
+/* ⭐ Stars */
+for(let i=0;i<120;i++){
+    let star=document.createElement("div");
+    star.classList.add("star");
+    star.style.top=Math.random()*100+"vh";
+    star.style.left=Math.random()*100+"vw";
+    star.style.animationDuration=(Math.random()*3+1)+"s";
+    document.body.appendChild(star);
+}
+
+/* 🔊 Speak Function */
+function speak(text){
+    window.speechSynthesis.cancel();
+    let speech=new SpeechSynthesisUtterance(text);
+    speech.pitch=1.2;
+    speech.rate=1;
+    window.speechSynthesis.speak(speech);
+}
+
+const noBtn=document.getElementById("noBtn");
+const question=document.getElementById("question");
+
+let messages=[
+"Are you sure? Unnati",
+"Think again please Unnati",
+"Please don't say no Unnati",
+"I will be very sad Unnati",
+"This is your last chance Unnati",
+"You are breaking my heart Unnati",
+"I am crying now Unnati",
+"Okay fine I give up Unnati"
+];
+
+let count=0;
+
+noBtn.addEventListener("click",function(){
+
+    if(count < 8){
+
+        let newMessage=messages[count];
+        question.innerText=newMessage;
+        speak(newMessage);
+
+        // Move button randomly
+        noBtn.style.position="fixed";
+        noBtn.style.left=Math.random()*(window.innerWidth-120)+"px";
+        noBtn.style.top=Math.random()*(window.innerHeight-60)+"px";
+
+        count++;
+
+    } else {
+
+        noBtn.style.display="none";
+        question.innerText="You have no more No option 😈";
+        speak("You have no more No option");
+
+    }
+
+});
+
+/* 🎆 Fireworks */
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+let particles=[];
+
+function createFirework(x,y){
+    for(let i=0;i<80;i++){
+        particles.push({
+            x:x,
+            y:y,
+            radius:2,
+            color:`hsl(${Math.random()*360},100%,50%)`,
+            speedX:(Math.random()-0.5)*8,
+            speedY:(Math.random()-0.5)*8,
+            life:100
+        });
+    }
+}
+
+function animate(){
+    ctx.fillStyle="rgba(0,0,0,0.2)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    particles.forEach((p,index)=>{
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.radius,0,Math.PI*2);
+        ctx.fillStyle=p.color;
+        ctx.fill();
+
+        p.x+=p.speedX;
+        p.y+=p.speedY;
+        p.life--;
+
+        if(p.life<=0){
+            particles.splice(index,1);
+        }
+    });
+
+    requestAnimationFrame(animate);
+}
+animate();
+
+/* 💖 Yes Button */
+document.getElementById("yesBtn").addEventListener("click",function(){
+
+    let loveMessage="Yay! I love you so much!";
+    question.innerText=loveMessage;
+    speak(loveMessage);
+
+    document.getElementById("boom").play();
+
+    setInterval(function(){
+        createFirework(
+            Math.random()*canvas.width,
+            Math.random()*canvas.height/2
+        );
+    },600);
+});
+
+</script>
+
+</body>
+</html>
